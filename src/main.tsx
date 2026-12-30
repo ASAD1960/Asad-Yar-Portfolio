@@ -1,19 +1,93 @@
-import { FormEvent, ReactNode, useEffect, useState } from 'react';
+﻿import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { certs, email, github, linkedin, projects, resumeReady, skills } from './data';
 import './style.css';
-
 const nav = [['home','Home'],['about','About'],['projects','Projects'],['skills','Skills & Certifications'],['resume','Resume'],['contact','Contact']];
+type SocialName = "github" | "linkedin" | "email";
+
+const SocialIcon = ({ name }: { name: SocialName }) => (
+  <svg
+    className={`social-icon social-icon-${name}`}
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {name === "email" ? (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 7 9-7" />
+      </>
+    ) : name === "linkedin" ? (
+      <>
+        <rect x="3" y="7" width="18" height="14" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M3 12h18M10 12v2h4v-2" />
+      </>
+    ) : (
+      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+    )}
+  </svg>
+);
+
+const SocialLink = ({ href, name, label }: {
+  href: string; name: SocialName; label: string;
+}) => (
+  <Out className="social-link" href={href}>
+    <SocialIcon name={name} />
+    <span>{label}</span>
+  </Out>
+);
+
+const SocialLinks = ({ className = "", showLabels = false }: {
+  className?: string; showLabels?: boolean;
+}) => (
+  <div className={`social-links ${showLabels ? "with-labels" : "icon-only"} ${className}`}>
+    <SocialLink name="email" label="Email" href={`mailto:${email}`} />
+    <SocialLink name="linkedin" label="LinkedIn" href={linkedin} />
+    <SocialLink name="github" label="GitHub" href={github} />
+  </div>
+);
+
+const HomeBrandSocialLinks = () => (
+  <div className="social-links icon-only home-social-links">
+    <Out className="social-link" href={`mailto:${email}`}>
+      <svg className="contact-brand-icon" viewBox="0 0 24 24" aria-label="Email">
+        <path fill="#EA4335" d="M2 6.5A2.5 2.5 0 0 1 6 4.55L12 9l6-4.45A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1V7.1l-7 5.2-7-5.2V20H4a2 2 0 0 1-2-2z"/>
+        <path fill="#4285F4" d="M2 6.5A2.5 2.5 0 0 1 4.5 4H5v16H4a2 2 0 0 1-2-2z"/>
+        <path fill="#34A853" d="M19 4h.5A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1z"/>
+      </svg>
+      <span>Email</span>
+    </Out>
+    <Out className="social-link" href={linkedin}>
+      <svg className="contact-brand-icon" viewBox="0 0 24 24" aria-label="LinkedIn">
+        <path fill="#0A66C2" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8 18H5V9h3v9ZM6.5 7.8a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 18h-3v-4.4c0-1.05-.02-2.4-1.46-2.4-1.46 0-1.69 1.14-1.69 2.32V18h-3V9h2.88v1.23h.04c.4-.71 1.38-1.46 2.84-1.46 3.04 0 3.6 2 3.6 4.6V18Z"/>
+      </svg>
+      <span>LinkedIn</span>
+    </Out>
+    <Out className="social-link" href={github}>
+      <svg className="contact-brand-icon" viewBox="0 0 24 24" aria-label="GitHub">
+        <path fill="#24292F" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.23-1.65-1.23-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.92.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+      </svg>
+      <span>GitHub</span>
+    </Out>
+  </div>
+);
 const Out = ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
 
 function Img({ src, alt }: { src: string; alt: string }) {
   const [bad, setBad] = useState(false);
   return bad ? <div className="img ph">Add public{src}</div> : <img className="img" src={src} alt={alt} onError={() => setBad(true)} />;
 }
-function Hero({ tag, title, text, image, tall, cta }: { tag: string; title: string; text: string; image: string; tall?: boolean; cta?: [string, string] }) {
-  return <section className={'wrap hero' + (tall ? ' tall' : '')}><div><p className="tag">{tag}</p><h1>{title}</h1><p className="lead">{text}</p>{cta && <a className="btn" href={cta[1]}>{cta[0]} →</a>}</div><Img src={image} alt={tag} /></section>;
+function Hero({ tag, title, text, image, tall, portrait, cta }: { tag: string; title: string; text: string; image: string; tall?: boolean; portrait?: boolean; cta?: [string, string] }) {
+  return <section className={'wrap hero' + (tall ? ' tall' : '')}><div><p className="tag">{tag}</p><h1>{title}</h1><p className="lead">{text}</p>{cta && <a className="btn" href={cta[1]}>{cta[0]}</a>}</div>{portrait ? <div className="home-hero-visual home-hero-profile"><Img src={image} alt={tag} /></div> : <Img src={image} alt={tag} />}</section>;
 }
-const Stats = () => <section className="wrap sec"><p className="tag mid">By the numbers</p><div className="grid four">{[[projects.length,'Projects built'],[certs.length,'Certifications and simulations'],[skills.length,'Skill areas'],[2026,'BS Computer Science']].map(([n,l]) => <div className="stat rv" key={l}><b>{n}</b><span>{l}</span></div>)}</div></section>;
 const Band = () => <section className="dark"><div className="wrap sec"><p className="tag">Live projects</p><div className="grid three">{projects.filter(p => p.live).slice(0,3).map(p => <Out className="seen rv" href={p.live!} key={p.name}><h3>{p.name}</h3><span>{p.kind}</span></Out>)}</div></div></section>;
 
 const Home = () => {
@@ -23,7 +97,7 @@ const Home = () => {
       name: "TERRAVANT",
       category: "AI-Powered Agricultural Intelligence Platform",
       description: "An agricultural intelligence platform combining crop insights, weather data, and predictive analytics to support better field-level decisions.",
-      image: "/images/projects/terravant-home.webp",
+      image: "/images/projects/terravant-project.webp",
       alt: "TERRAVANT agricultural intelligence application",
       stack: ["Python", "FastAPI", "React 18", "TypeScript", "Vite"],
       repo: "https://github.com/ASAD1960/TERRAVANT",
@@ -34,7 +108,7 @@ const Home = () => {
       name: "AEGIS",
       category: "AI Agent / Intelligent Automation",
       description: "An AI agent platform that processes user requests, selects tools, maintains conversation context, and supports persistent user memory.",
-      image: "/images/projects/aegis-2.webp",
+      image: "/images/projects/aegis-project.webp",
       alt: "AEGIS AI agent application",
       stack: ["Python", "FastAPI", "Pydantic", "Next.js 16", "React 19"],
       repo: "https://github.com/ASAD1960/AEGIS",
@@ -45,7 +119,7 @@ const Home = () => {
       name: "SEAQ",
       category: "Search, Information Retrieval and Intelligent Discovery",
       description: "A local-first search engine that crawls webpages, builds its own index, and delivers keyword, semantic, and hybrid search results.",
-      image: "/images/projects/seaq-home.webp",
+      image: "/images/projects/seaq-project.webp",
       alt: "SEAQ search engine application",
       stack: ["Python", "FastAPI", "Next.js 15", "React 19", "TypeScript"],
       repo: "https://github.com/ASAD1960/SEAQ",
@@ -56,7 +130,7 @@ const Home = () => {
       name: "MediCore",
       category: "Healthcare Management / Digital Health Platform",
       description: "A healthcare management platform for handling appointments, consultations, prescriptions, laboratory orders, billing, and patient records.",
-      image: "/images/projects/medicore-home.webp",
+      image: "/images/projects/medicore-project.webp",
       alt: "MediCore healthcare management application",
       stack: ["React 18", "TypeScript", "Vite", "Tailwind CSS", "Node.js"],
       repo: "https://github.com/ASAD1960/MediCore",
@@ -153,12 +227,12 @@ const Home = () => {
       {/* HERO */}
       <section className="wrap home-hero">
         <div className="home-hero-copy">
-          <p className="tag">FULL-STACK DEVELOPER</p>
+          <p className="tag">ENGINEERING &middot; AI &middot; INFORMATION SYSTEMS</p>
 
           <h1>
-            <span>Engineering</span>
-            <span>Intelligent</span>
-            <em>Digital Experiences.</em>
+            <span>Understanding Systems.</span>
+            <span>Engineering Solutions.</span>
+            <em>Building What's Next.</em>
           </h1>
 
           <p className="home-hero-description">
@@ -166,20 +240,10 @@ const Home = () => {
           </p>
 
           <div className="home-hero-actions">
-            <a className="btn" href="#home-work">Explore selected work →</a>
-            <a className="home-subtle-link" href="#about">About me <span>→</span></a>
+            <a className="btn" href="#home-work">Explore selected work</a>
+            <a className="home-subtle-link" href="#about">About me</a>
           </div>
 
-          <div className="home-hero-meta">
-            <div>
-              <span>FOCUS</span>
-              <p>Full-stack Development · AI · Machine Learning</p>
-            </div>
-            <div>
-              <span>EDUCATION</span>
-              <p>BS Computer Science · COMSATS University Islamabad, Abbottabad Campus · 2026</p>
-            </div>
-          </div>
         </div>
 
         <div className="home-hero-visual home-hero-profile">
@@ -198,11 +262,11 @@ const Home = () => {
         <div className="wrap sec">
           <div className="home-section-heading">
             <div>
-              <p className="tag">01 — SELECTED WORK</p>
+              <p className="tag">SELECTED WORK</p>
               <h2>Featured projects.</h2>
             </div>
             <a className="home-subtle-link" href="#projects">
-              All projects <span>→</span>
+              All projects
             </a>
           </div>
 
@@ -215,7 +279,7 @@ const Home = () => {
                   aria-label={"View " + project.name + " project details"}
                 >
                   <img src={project.image} alt={project.alt} loading="lazy" />
-                  <span className="home-project-number">{project.number}</span>
+                  
                 </a>
 
                 <div className="home-project-content">
@@ -236,20 +300,11 @@ const Home = () => {
                       href={project.repo}
                     ><span>GitHub</span></Out>
 
-                    {project.live ? (
+                    {project.live && (
                       <Out
                         className="btn project-action-button project-action-live"
                         href={project.live}
                       ><span>Live App</span></Out>
-                    ) : (
-                      <button
-                        type="button"
-                        className="project-action-button project-action-unavailable"
-                        disabled
-                        aria-label="Live app not deployed"
-                      >
-                        Live App · Not deployed
-                      </button>
                     )}
                   </div>
                 </div>
@@ -264,7 +319,7 @@ const Home = () => {
         <div className="wrap sec">
           <div className="home-section-heading">
             <div>
-              <p className="tag">02 — ENGINEERING DOMAINS</p>
+              <p className="tag">ENGINEERING DOMAINS</p>
               <h2>What I build and how I approach it.</h2>
             </div>
           </div>
@@ -285,7 +340,7 @@ const Home = () => {
       <section className="home-highlights">
         <div className="wrap sec home-highlights-layout">
           <div className="home-highlight-intro">
-            <p className="tag">03 — TECHNICAL HIGHLIGHTS</p>
+            <p className="tag">TECHNICAL HIGHLIGHTS</p>
             <h2>Verified in my repositories.</h2>
             <p>
               Each highlight is backed by code in my repositories and reflects engineering work I can demonstrate.
@@ -294,22 +349,13 @@ const Home = () => {
 
           <div className="home-highlight-list">
             {highlights.map((item) => (
-              <article className="home-highlight" key={item.number}>
+              <a className="home-highlight" key={item.number} href={item.href} target="_blank" rel="noreferrer" aria-label={"View repository evidence for " + item.title}>
                 <span className="home-highlight-number">{item.number}</span>
                 <div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </div>
-                <a
-  className="home-highlight-arrow"
-  href={item.href}
-  target="_blank"
-  rel="noreferrer"
-  aria-label={"View repository evidence for " + item.title}
->
-  ↗
-</a>
-              </article>
+              </a>
             ))}
           </div>
         </div>
@@ -320,7 +366,7 @@ const Home = () => {
         <div className="wrap sec">
           <div className="home-about-panel">
             <div>
-              <p className="tag">04 — ABOUT</p>
+              <p className="tag">ABOUT</p>
               <h2>Building complete systems, end to end.</h2>
             </div>
             <div className="home-about-text">
@@ -328,7 +374,7 @@ const Home = () => {
                 My work spans software architecture, data processing, interface development, testing, and deployment. I'm particularly interested in developing practical AI-driven products and growing as a software engineer.
               </p>
               <a className="home-subtle-link" href="#about">
-                Read the Full About Page <span>→</span>
+                Read the Full About Page
               </a>
             </div>
           </div>
@@ -339,14 +385,14 @@ const Home = () => {
       <section className="home-contact">
         <div className="wrap sec">
           <div className="home-contact-panel">
-            <p className="tag">05 — CONTACT</p>
+            <p className="tag">CONTACT</p>
             <h2>Have an idea worth engineering?</h2>
             <p>
               I welcome conversations with recruiters, academic collaborators, and technology professionals.
             </p>
             <div className="home-contact-actions">
-              <a className="btn" href="#contact">Get in touch <span>→</span></a>
-              <Out href="https://github.com/ASAD1960">GitHub profile →</Out>
+              <a className="btn" href="#contact">Get in touch</a>
+              <HomeBrandSocialLinks />
             </div>
           </div>
         </div>
@@ -354,15 +400,389 @@ const Home = () => {
     </>
   );
 };
-const About = () => <><Hero tall tag="About Asad" title="The developer behind the projects." text="I build full-stack and AI applications, with a strong interest in cybersecurity and information retrieval." image="/images/profile.jpg" cta={['Get in touch','#contact']} />
-  <section className="alt"><div className="story sec"><h2>I studied computer science to build things that work end to end.</h2><p>I completed my BS in Computer Science at COMSATS University Islamabad, Abbottabad Campus, in 2026. I am based in Okara, Pakistan.</p><p>My projects cover agricultural intelligence, a self-learning AI agent, clinic management, an independent search engine and desktop security tools.</p></div></section><Stats /><Band /></>;
-const Projects = () => <><Hero tag="Projects" title="Built, shipped and open to read." text="Web platforms, AI systems and security tools, with source code on GitHub." image="/images/projects-hero.jpg" cta={['Visit my GitHub',github]} />
-  <section className="alt"><div className="wrap sec grid two">{projects.map(p => <article className="card rv" key={p.name}><Img src={`/images/projects/${p.name.toLowerCase().replace(/ /g,'-')}.png`} alt={`${p.name} screenshot`} /><p className="tag">{p.kind}</p><h3>{p.name}</h3><p>{p.text}</p><p className="muted">{p.stack}</p><div className="actions">{p.live && <Out className="btn" href={p.live}>Open live site →</Out>}<Out className="btn line" href={p.repo}>View code</Out></div></article>)}</div></section></>;
-const Rows = ({ rows }: { rows: [string,string,string?][] }) => <div className="rows">{rows.map(([a,b,url]) => <div className="row rv" key={a}><h3>{a}</h3><span>{b}</span>{url && <Out className="pill" href={url}>Verify</Out>}</div>)}</div>;
-const Skills = () => <><Hero tag="Skills and certifications" title="The tools I work with." text="What I use across my projects, and the courses I have completed." image="/images/skills-hero.jpg" />
-  <section className="alt"><div className="wrap sec"><h2>Skills</h2><div className="grid three">{skills.map(([a,b]) => <article className="card rv" key={a}><h3>{a}</h3><p>{b}</p></article>)}</div><h2>Certifications</h2><div className="grid three">{certs.map(([a,b,url]) => <article className="card rv" key={a}><h3>{a}</h3><p>{b}</p>{url && <Out className="pill" href={url}>Verify</Out>}</article>)}</div></div></section></>;
-const Resume = () => <><section className="wrap sec"><p className="tag">Resume</p><h1>Education and work at a glance.</h1>{resumeReady ? <a className="btn" href="/resume.pdf" download>Download resume</a> : <a className="btn" href={`mailto:${email}?subject=Resume request`}>Request my resume</a>}</section>
-  <section className="alt"><div className="wrap sec"><h2>Education</h2><Rows rows={[['BS Computer Science','COMSATS University Islamabad, Abbottabad Campus, 2026']]} /><h2>Projects</h2><Rows rows={projects.map(p => [p.name,p.kind])} /></div></section></>;
+const About = () => <><Hero tall tag="About Asad" title="Exploring the Intersection of Software, AI &amp; Intelligent Systems." text="I am a Computer Science graduate interested in software engineering, artificial intelligence, machine learning, and the practical development of modern software systems." image="/images/asad-yar-portrait.png" portrait cta={['Get in touch','#contact']} />
+  <section className="alt">
+    <div className="story sec">
+      <h2>Exploring technology. Building practical solutions.</h2>
+
+      <p>I am a Computer Science graduate with a strong interest in the architecture, development, and practical application of modern software systems. My interests span software engineering, artificial intelligence, machine learning, cybersecurity, and information retrieval. I enjoy understanding complex technical problems and developing applications that translate ideas into practical solutions.</p>
+
+      <p>I approach software development as a combination of analytical thinking, system design, and implementation. I am interested not only in how an application works from the user's perspective, but also in the architecture, data processing, backend services, and engineering decisions that make it work reliably.</p>
+
+      <h3>Education</h3>
+      <p><strong>BS Computer Science</strong> &middot; COMSATS University Islamabad &middot; 2025</p>
+      <p>Based in Okara District, Punjab, Pakistan.</p>
+
+      <h3>Selected Development Work</h3>
+
+      <p><strong>TERRAVANT.</strong> An agricultural intelligence platform integrating crop insights, weather information, disease detection, and predictive capabilities. This project brings together full-stack development and machine learning to address practical challenges in agriculture.</p>
+
+      <p><strong>AEGIS.</strong> An AI agent platform that processes user requests, selects appropriate tools, maintains conversational context, and supports intelligent workflows. Its development has involved exploring agent architecture, language model integration, and application-level orchestration.</p>
+
+      <p><strong>SEAQ.</strong> A search and information retrieval system that crawls webpages, maintains an independent search index, and supports keyword, semantic, and hybrid search. The project reflects my interest in search architecture and making information more accessible.</p>
+
+      <p><strong>MediCore.</strong> A healthcare management application covering appointments, consultations, prescriptions, laboratory orders, billing, and patient records. Its development involves application architecture, backend services, database integration, and structured healthcare workflows.</p>
+
+      <p><strong>SentinelX and CyberIncident.</strong> Cybersecurity-oriented projects involving security log processing, custom detection logic, security analysis, and application development. These projects have strengthened my interest in understanding security challenges through practical software engineering.</p>
+
+      <p>Working across these projects has given me exposure to different stages of application development, from interface implementation and backend architecture to database integration, testing, and deployment.</p>
+
+      <h3>Technical Skills and Technologies</h3>
+
+      <p><strong>Programming and application development.</strong> I work with Python, JavaScript, TypeScript, and SQL. My frontend development experience includes React.js, Next.js, and Tailwind CSS, while my backend work includes FastAPI, Node.js, and REST API development.</p>
+
+      <p><strong>Databases and data management.</strong> I have worked with PostgreSQL, Supabase PostgreSQL, and SQLite, including database integration, relational data management, and persistent application storage.</p>
+
+      <p><strong>Artificial intelligence and machine learning.</strong> My project work includes integrating language models, developing AI-powered application workflows, and working with machine learning models and inference systems. Technologies I have explored in this area include PyTorch, Scikit-learn, and ONNX Runtime.</p>
+
+      <p><strong>Search and information retrieval.</strong> I have explored web crawling, search indexing, keyword retrieval, semantic search, and hybrid retrieval approaches through the development of SEAQ.</p>
+
+      <p><strong>Cybersecurity and development tools.</strong> My practical work includes Python-based log parsing, custom detection mechanisms, file integrity checking, and security analysis. I also work with Git, GitHub, Vercel, Matplotlib, and Tkinter.</p>
+
+      <h3>Engineering Approach</h3>
+
+      <p><strong>Understanding the problem.</strong> I believe effective development begins with understanding requirements and identifying the underlying problem. I consider the intended purpose, system constraints, and expected behaviour before choosing an implementation approach.</p>
+
+      <p><strong>System architecture and maintainability.</strong> I value clear application structure, separation of responsibilities, reusable components, and well-defined interactions between system layers. I aim to keep implementations understandable and maintainable as applications evolve.</p>
+
+      <p><strong>Integration and reliability.</strong> I pay attention to how frontend interfaces, backend services, databases, and external APIs communicate. Data validation, authentication, error handling, and consistent application behaviour are important considerations in my development process.</p>
+
+      <p><strong>Testing and continuous refinement.</strong> I consider testing, debugging, and reviewing implementation decisions essential parts of software development. I prefer identifying and addressing problems systematically rather than relying solely on whether an application appears to work.</p>
+
+      <p><strong>Security-conscious development.</strong> My interest in cybersecurity influences how I think about application security, authentication, authorization, input validation, and data handling. I believe security and reliability should be considered throughout the development process.</p>
+
+      <h3>Professional Interests and Continuous Learning</h3>
+
+      <p>I remain interested in advancing my understanding of software architecture, applied artificial intelligence, machine learning systems, cybersecurity, and information retrieval. I regularly develop my technical knowledge through independent learning, technical research, experimentation, and hands-on project development.</p>
+
+      <p>I am particularly interested in opportunities where I can contribute to software development, collaborate with experienced professionals, learn established engineering practices, and take on meaningful technical challenges. I value environments that encourage thoughtful problem-solving, accountability, and continuous professional growth.</p>
+
+      <p>I welcome connections with software engineers, developers, researchers, and technology professionals who share an interest in building useful and well-engineered software.</p>
+
+      <p><strong>I look forward to learning, contributing, and building meaningful technology through engineering.</strong></p>
+    </div>
+  </section><Band /></>;const projectHighlights: Record<string, string[]> = {
+  TERRAVANT: [
+    "Crop Recommendation: Evaluates agricultural input conditions and generates data-driven crop suggestions through a dedicated machine-learning workflow.",
+    "Plant Disease Detection: Analyzes uploaded plant images using a 38-class PlantVillage classification model.",
+    "Cotton Disease Detection: Provides a dedicated seven-class cotton disease classification workflow using MobileNetV3-Small.",
+    "Yield Prediction: Processes agricultural and field information through machine-learning models to estimate agricultural production.",
+    "Fertilizer Guidance: Provides structured fertilizer recommendations using crop and agricultural input information.",
+    "Farm and Field Management: Organizes farm and field records and maintains agricultural information for platform workflows.",
+    "Weather Intelligence: Integrates Open-Meteo forecasts and field-level weather information.",
+    "Dashboard: Combines weather information, prediction activity, and agricultural insights in a centralized interface.",
+    "Analytics: Visualizes agricultural and platform information, with activity filtering across different time periods.",
+    "Notifications and Administration: Includes in-app notifications, administrative dashboards, and centralized platform management.",
+    "Frontend: Uses React 18, TypeScript, Vite, React Router, and TanStack Query for reusable interfaces, navigation, and API data management.",
+    "Backend: Uses Python and FastAPI to expose REST APIs and organize application services and integrations.",
+    "Database: Uses PostgreSQL for relational data persistence.",
+    "Machine Learning: Uses Scikit-learn for agricultural prediction models and PyTorch for deep-learning workflows.",
+    "Model Inference: Supports ONNX Runtime, Joblib, and TorchScript for model packaging and execution.",
+    "Visualization and Integration: Uses Recharts for charts and Open-Meteo for external weather information.",
+    "Deployment: Uses Git and GitHub for version control and Vercel for frontend hosting."
+  ],
+  AEGIS: [
+    "Agent Processing: Accepts natural-language requests, identifies tasks, determines an execution path, and generates context-aware responses.",
+    "Task Routing: Separates request processing, task parsing, tool selection, and execution into dedicated agent components.",
+    "Modular Tool System: Uses a tool registry and shared tool interface so additional capabilities can be integrated without redesigning the agent engine.",
+    "Available Tools: Includes calculator, text-processing, data-analysis, and CSV-processing workflows.",
+    "Multiple LLM Providers: Integrates Cloudflare Workers AI for cloud-hosted language models and Ollama for locally running models.",
+    "Provider Architecture: Keeps model-provider integrations separate from the agent workflow so different execution environments can be configured.",
+    "Persistent Personal Memory: Stores supported user-specific information separately from ordinary conversation history and retrieves relevant memories for future interactions.",
+    "Memory Extraction and Organization: Supports extraction of explicit personal statements, memory categorization, and user-associated storage.",
+    "Memory Corrections and Versioning: Replaces outdated active facts with corrected information while retaining previous versions as superseded history.",
+    "Memory Management: Supports retrieval, history review, correction, and deletion of stored personal memories.",
+    "Database Abstraction: Uses SQLite as the default local database and includes a configurable PostgreSQL backend. Real PostgreSQL integration testing remains outstanding.",
+    "Authentication and Ownership: Integrates Supabase Auth, validates authentication tokens in the backend, and associates conversations and memories with authenticated user identities.",
+    "Conversation Management: Supports creating, retrieving, opening, and deleting conversations and saving their messages independently of the personal memory system.",
+    "Feedback-Based Learning: Includes feedback collection, analysis, performance-based selection, and learning strategy components connected to the agent workflow.",
+    "Research Qualification: Feedback-driven adaptation is an active research question; measurable improvement in task success and reduced repeated errors has not yet been established.",
+    "Benchmarking Framework: Includes scenario families, dataset generation, validation, splitting, processing pipelines, benchmark execution, evaluation, analytics, and experiment storage.",
+    "Data Processing: Supports data uploads and CSV-oriented processing through the backend tool architecture.",
+    "Application Interface: Uses Next.js 16, React 19, TypeScript, and Tailwind CSS 4 for conversational interaction, conversation history, application status, tool information, and responsive appearance options.",
+    "API Architecture: Uses FastAPI, Pydantic, and Uvicorn for backend services covering health, status, tools, agent tasks, uploads, conversations, and personal memory.",
+    "Testing and Quality: Includes Pytest backend tests and TypeScript compiler checks. The latest documented full local test run reports 558 passing tests.",
+    "Deployment: The frontend is deployed through Vercel, with backend hosting configurable separately."
+  ],
+  MediCore: [
+    "Platform Architecture: A healthcare administration system built with a modular monolithic backend and a separately developed React frontend.",
+    "Patient Management: Supports patient registration, record retrieval and updates, archiving, search, pagination, duplicate detection, and automatically generated patient identifiers such as PAT-00001.",
+    "Doctor Management: Organizes doctor records and supports doctor registration and scheduling-related workflows.",
+    "Appointment Scheduling: Coordinates patients, doctors, appointment slots, and scheduling statuses through structured workflows.",
+    "Scheduling Safeguards: Includes doctor schedule validation, slot-duration validation, appointment overlap checks, organization timezone handling, and protection against conflicting schedule changes.",
+    "Transactional Scheduling: Uses transaction-based appointment creation to help maintain consistency when scheduling operations modify related records.",
+    "Appointment Lifecycle: Supports scheduling states including SCHEDULED, CONFIRMED, CHECKED_IN, WAITING, and IN_CONSULTATION.",
+    "Consultation Management: Connects appointments and patient records with clinical encounter documentation. Clinical decisions remain the responsibility of qualified healthcare professionals.",
+    "Prescription Management: Maintains structured prescription records associated with clinical workflows without claiming automated medication administration or pharmacy dispensing.",
+    "Laboratory Operations: Includes test catalogs, test definitions, pricing, laboratory orders, sample collection, processing status, result entry, and result verification.",
+    "Laboratory Workflow: Organizes the lifecycle REQUESTED, SAMPLE_COLLECTED, PROCESSING, RESULT_ENTERED, and VERIFIED.",
+    "Billing and Payments: Provides invoice management, invoice details, payment recording, and payment history. Payment gateway integration and accounting reconciliation are not assumed.",
+    "Dashboard and Activity: Provides an organizational overview and navigation across healthcare administration modules.",
+    "Audit Visibility: Includes audit logs and activity records for selected application operations.",
+    "Multi-Tenant Design: Uses organization identifiers to scope organization-owned records within a shared application architecture.",
+    "Authentication: Uses JWT-based authentication, HTTP-only authentication cookies, and Argon2 password hashing.",
+    "Authorization: Implements authentication middleware and role- and permission-based backend access checks for protected operations.",
+    "Role Structure: Defines organization administrator, receptionist, doctor, and accountant roles, with permission domains covering patients, doctors, appointments, consultations, prescriptions, billing, reports, user management, and audit visibility.",
+    "Database and ORM: Uses PostgreSQL for persistent relational data and Prisma for database access, schema management, migrations, and application queries.",
+    "Request Validation: Uses Zod for schema validation and structured input handling.",
+    "Frontend Engineering: Uses React 18, TypeScript, Vite, and React Router for the single-page application and client-side navigation.",
+    "State and API Management: Uses Zustand for application state and TanStack Query for API requests, caching, and synchronization.",
+    "Interface Styling: Uses Tailwind CSS for responsive application components and consistent interface styling.",
+    "Backend Engineering: Uses Node.js, Express.js, and TypeScript for REST APIs, authentication, middleware, and healthcare business logic.",
+    "Testing: Uses Vitest and Supertest for automated testing of backend logic and HTTP endpoints.",
+    "Historical Test Result: Project documentation records a previous backend test run with 45 passing tests across seven test files. This is a historical result, not a claim that the current revision has just been tested.",
+    "Production Routing: Uses Vercel configuration to route API requests to the backend and frontend paths to the Vite single-page application.",
+    "Deployment: Uses separate frontend and backend services with Vercel hosting and production routing configuration.",
+    "Development Scope: The project remains under active development and is not presented as a certified electronic health record or clinically validated medical system."
+  ],
+  SEAQ: [
+    "Crawls webpages and constructs an independent search index from collected content.",
+    "Uses BM25 for relevance scoring based on query terms and document content.",
+    "Includes TF-IDF retrieval as another lexical search signal.",
+    "Uses PageRank to incorporate link-based importance into result ranking.",
+    "Adds MiniLM-based semantic retrieval to identify conceptually related content.",
+    "Combines lexical and semantic signals through a hybrid search approach.",
+    "Uses a Python FastAPI backend for search and indexing services.",
+    "Pairs the backend with a Next.js and React interface for search interaction."
+  ],
+  SentinelX: [
+    "Uses a custom Python log parser to process security log data for analysis.",
+    "Runs parsed information through a detection engine to identify suspicious activity.",
+    "Ranks IP-related risk indicators to help prioritize events for review.",
+    "Presents security analysis through a desktop interface built with Tkinter.",
+    "Uses Matplotlib charts to make patterns and analytical findings easier to inspect.",
+    "Supports PDF and CSV reporting for exporting findings.",
+    "Uses SQLite for local application data management."
+  ],
+  "Campus-Loop": [
+    "Focuses on marketplace listings for a university and campus community.",
+    "Provides a dedicated workflow for browsing and publishing marketplace listings.",
+    "Uses Next.js and React for the web application interface.",
+    "Integrates Supabase with PostgreSQL for application data services.",
+    "Uses Tailwind CSS for interface styling.",
+    "Developed collaboratively as part of a three-member project team."
+  ],
+  "File Integrity Monitor": [
+    "Lets users select a directory and create a reference baseline for its files.",
+    "Calculates SHA-256 hashes to verify file contents during later scans.",
+    "Identifies new, modified, and deleted files by comparing scans against the saved baseline.",
+    "Uses HMAC verification to help detect unauthorized changes to saved baseline data.",
+    "Stores scan history in SQLite, with search and filtering for reviewing previous results.",
+    "Supports configurable recurring scans for repeated integrity checks.",
+    "Presents color-coded scan results and generates detailed text reports.",
+    "Exports scan history to CSV for further review."
+  ],
+
+  CyberIncident: [
+    "Provides authenticated, structured reporting for cybersecurity incidents, replacing scattered informal reporting channels.",
+    "Supports reporter, analyst, and administrator workflows through role-based permissions.",
+    "Tracks incident status transitions and provides timelines, history, and related report information.",
+    "Uses Supabase Auth, server-side authorization checks, PostgreSQL Row Level Security, and restricted column grants as complementary security layers.",
+    "Controls reporter-visible notes and timeline events separately from internal information.",
+    "Protects incident history and audit records through append-only controls, database triggers, and validated database workflow functions.",
+    "Stores evidence in private Supabase Storage, validating file extensions and signatures and generating controlled storage paths.",
+    "Records SHA-256 evidence hashes and uses short-lived signed URLs for controlled downloads.",
+    "Includes evidence-operation auditing and configurable administrator evidence access, disabled by default.",
+    "Provides dashboard summaries, Recharts visualizations, incident notifications, and report views. Notifications are in-app rather than email-based.",
+    "Supports CSV exports with spreadsheet-formula-injection protection and explicit reporting when export row limits are reached.",
+    "Uses Zod input validation, generic authentication responses, rate limiting, security headers, and Content Security Policy.",
+    "Organizes the implementation into application routes, Server Actions, service modules, validation schemas, workflow rules, and Supabase security helpers."
+  ],};
+
+const Projects = () => <>
+  <Hero
+    tag="Selected work"
+    title="Engineering Ideas Into Working Systems."
+    text="Explore a collection of projects across full-stack development, artificial intelligence, machine learning, and cybersecurity. Each project highlights the problem, technical approach, architecture, and implementation."
+    image="/images/projects/terravant-home.webp"
+  />
+  <section className="projects-showcase-page">
+    <div className="projects-showcase-list">
+      {projects.map((p, index) => (
+        <article
+          className="project-case-study rv"
+          key={p.name}
+          aria-labelledby={`project-title-${index}`}
+        >
+          <div className="project-case-heading">
+            <div>
+              <h2 id={`project-title-${index}`}>{p.name}</h2>
+              <p className="project-case-kind">{p.kind}</p>
+            </div>
+          </div>
+
+          <div className="project-case-image">
+            {p.image ? (
+              <Img src={p.image} alt={`${p.name} project screenshot`} />
+            ) : (
+              <div
+                className="project-case-placeholder"
+                role="img"
+                aria-label={`${p.name} screenshot is not available`}
+              >
+                <span className="tag">PROJECT PREVIEW</span>
+                <span>{p.name}</span>
+                <small>Screenshot not available</small>
+              </div>
+            )}
+          </div>
+
+          <div className="project-case-grid">
+            <div className="project-case-overview">
+              <p className="tag">OVERVIEW</p>
+              <p>{p.text}</p>
+            </div>
+
+            <div className="project-case-highlights">
+              <p className="tag">KEY DETAILS</p>
+              <ul>
+                {(projectHighlights[p.name] || []).map((detail, detailIndex) => (
+                  <li key={`${p.name}-${detailIndex}`}>{detail}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="project-case-technologies">
+            <p className="tag">TECHNOLOGIES</p>
+            <div className="project-tech-list">
+              {p.stack.split(",").map(technology => (
+                <span className="project-tech-item" key={technology.trim()}>
+                  {technology.trim()}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="project-case-actions">
+            {p.live && (
+              <Out className="btn" href={p.live}>
+                Visit Live Project
+              </Out>
+            )}
+            <Out className="btn line project-code-link" href={p.repo}>
+              <SocialIcon name="github" />
+              View Source Code
+            </Out>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</>;const Rows = ({ rows }: { rows: [string,string,string?][] }) => <div className="rows">{rows.map(([a,b,url]) => <div className="row rv" key={a}><h3>{a}</h3><span>{b}</span>{url && <Out className="pill" href={url}>Verify</Out>}</div>)}</div>;
+const Skills = () => <>
+  <Hero
+    tag="Skills and certifications"
+    title="The tools I work with."
+    text="What I use across my projects, and the courses I have completed."
+    image="/images/skills-certifications-visual.png"
+  />
+  <section className="alt skills-page">
+    <div className="wrap sec skills-content">
+      <h2 className="skills-section-heading">Skills</h2>
+      <div className="grid three skills-grid">
+        {skills.map(([a,b]) => (
+          <article className="card rv skills-card" key={a}>
+            <h3>{a}</h3>
+            <p>{b}</p>
+          </article>
+        ))}
+      </div>
+
+      <h2 className="skills-section-heading certifications-heading">Certifications</h2>
+      <div className="grid three certifications-grid">
+        {certs.map(([a,b,url]) => (
+          <article className="card rv certification-card" key={a}>
+            <h3>{a}</h3>
+            <p>{b}</p>
+            {url && <Out className="pill" href={url}>Verify</Out>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</>;
+const Resume = () => <>
+  <Hero
+    tag="Personal profile"
+    title="More than a list of qualifications."
+    text="I’m interested in the thinking behind technology: understanding problems, exploring possibilities, and engineering solutions that work beyond the idea."
+    image="/images/asad-yar-portrait.png"
+    tall
+    portrait
+    cta={["Request my résumé", `mailto:${email}?subject=Resume%20request`]}
+  />
+
+  <section className="alt resume-profile-page">
+    <div className="wrap sec">
+      <div className="resume-profile-intro rv">
+        <p className="tag">A thoughtful approach</p>
+        <h2>Good work begins with asking better questions.</h2>
+        <p>
+          I believe meaningful engineering is about more than choosing a
+          technology or writing code. It starts with understanding the
+          problem, thinking through the details, and creating something
+          purposeful, reliable, and considered.
+        </p>
+      </div>
+
+      <div className="resume-principles">
+        <article className="resume-principle rv">
+          <span className="resume-principle-index">01</span>
+          <h3>Understand first.</h3>
+          <p>
+            Take time to understand the challenge before deciding how to
+            approach it. Clear thinking leads to better solutions.
+          </p>
+        </article>
+
+        <article className="resume-principle rv">
+          <span className="resume-principle-index">02</span>
+          <h3>Build with intention.</h3>
+          <p>
+            Value thoughtful decisions, attention to detail, and solutions
+            designed around real needs rather than unnecessary complexity.
+          </p>
+        </article>
+
+        <article className="resume-principle rv">
+          <span className="resume-principle-index">03</span>
+          <h3>Keep improving.</h3>
+          <p>
+            Stay curious, learn from the process, and treat every challenge
+            as an opportunity to develop a stronger way of working.
+          </p>
+        </article>
+      </div>
+
+      <div className="resume-profile-statement rv">
+        <div>
+          <p className="tag">The bigger picture</p>
+          <h2>Technology matters when it makes a difference.</h2>
+        </div>
+        <p>
+          What motivates me is the opportunity to turn ideas into useful
+          experiences. I value work that combines thoughtful problem-solving
+          with practical execution, and I’m always interested in opportunities
+          to learn, contribute, and grow.
+        </p>
+      </div>
+
+      <div className="resume-profile-contact rv">
+        <p className="tag">Résumé & opportunities</p>
+        <h2>Would you like to know more?</h2>
+        <p>
+          For a closer look at my background, experience, and qualifications,
+          you’re welcome to request my résumé.
+        </p>
+        <a className="btn" href={`mailto:${email}?subject=Resume%20request`}>
+          Request my résumé <span aria-hidden="true">↗</span>
+        </a>
+        <span className="resume-profile-note">Full résumé available on request.</span>
+      </div>
+    </div>
+  </section>
+</>;
 
 function Contact() {
   const [err, setErr] = useState<Record<string,string>>({}); const [note, setNote] = useState('');
@@ -378,7 +798,11 @@ function Contact() {
     setNote('Send the draft from your email app to finish. If nothing opened, email me directly.');
   }
   const F = (n: string, label: string, el: ReactNode) => <label className={n}>{label}{el}{err[n] && <small role="alert">{err[n]}</small>}</label>;
-  return <section className="wrap hero"><div><p className="tag">Contact</p><h1>Let’s start a conversation.</h1><p className="lead">For roles, collaboration or questions about my projects, reach out here.</p><p><a href={`mailto:${email}`}>{email}</a></p><p>Okara, Pakistan</p><p className="actions"><Out href={github}>GitHub</Out><Out href={linkedin}>LinkedIn</Out></p></div>
+  return <section className="wrap hero"><div><p className="tag">Contact</p><h1>Let's start a conversation.</h1><p className="lead">For roles, collaboration or questions about my projects, reach out here.</p><div className="contact-email contact-brand-row">
+  <a href={`mailto:${email}`} aria-label="Email Asad"><svg className="contact-brand-icon gmail" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 6.5A2.5 2.5 0 0 1 6 4.55L12 9l6-4.45A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1V7.1l-7 5.2-7-5.2V20H4a2 2 0 0 1-2-2z"/><path fill="#4285F4" d="M2 6.5A2.5 2.5 0 0 1 4.5 4H5v16H4a2 2 0 0 1-2-2z"/><path fill="#34A853" d="M19 4h.5A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1z"/></svg><span>{email}</span></a>
+  <a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><svg className="contact-brand-icon linkedin" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A66C2" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8 18H5V9h3v9ZM6.5 7.8a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 18h-3v-4.4c0-1.05-.02-2.4-1.46-2.4-1.46 0-1.69 1.14-1.69 2.32V18h-3V9h2.88v1.23h.04c.4-.71 1.38-1.46 2.84-1.46 3.04 0 3.6 2 3.6 4.6V18Z"/></svg><span>LinkedIn</span></a>
+  <a href={github} target="_blank" rel="noreferrer" aria-label="GitHub"><svg className="contact-brand-icon github" viewBox="0 0 24 24" aria-hidden="true"><path fill="#24292F" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.23-1.65-1.23-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.92.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg><span>GitHub</span></a>
+</div><p>Okara, Pakistan</p></div>
     <form className="card form" onSubmit={send} noValidate>{F('name','Name',<input name="name" autoComplete="name" />)}{F('email','Email',<input name="email" type="email" autoComplete="email" />)}{F('subject','Subject',<select name="subject"><option>General inquiry</option><option>Job opportunity</option><option>Collaboration</option></select>)}{F('message','Message',<textarea name="message" rows={4} />)}<button className="btn">Open email draft</button><p role="status">{note}</p></form></section>;
 }
 const pages: Record<string, () => JSX.Element> = { home: Home, about: About, projects: Projects, skills: Skills, resume: Resume, contact: Contact };
@@ -386,7 +810,110 @@ const pages: Record<string, () => JSX.Element> = { home: Home, about: About, pro
 function App() {
   const get = () => { const h = location.hash.slice(1); return pages[h] ? h : 'home'; };
   const [page, setPage] = useState(get); const [open, setOpen] = useState(false);
-  useEffect(() => { const f = () => { setPage(get()); setOpen(false); scrollTo(0,0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+// PROJECT AND SKILLS HERO ENTRANCE ANIMATION V1
+useEffect(() => {
+  if (page !== "projects" && page !== "skills") return;
+
+  const hero = document.querySelector<HTMLElement>(".hero:not(.tall)");
+  if (!hero) return;
+
+  const targets = Array.from(
+    hero.querySelectorAll<HTMLElement>(
+      "div > .tag, div > h1, div > .lead, div > .btn, img.img"
+    )
+  );
+
+  targets.forEach((item, index) => {
+    const isImage = item.matches("img.img");
+
+    item.classList.add(
+      "page-hero-entrance",
+      isImage ? "page-hero-entrance-image" : "page-hero-entrance-copy"
+    );
+
+    item.style.setProperty(
+      "--page-hero-delay",
+      isImage ? "180ms" : `${index * 85}ms`
+    );
+  });
+
+  const showAll = () => {
+    targets.forEach((item) => item.classList.add("is-visible"));
+  };
+
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !("IntersectionObserver" in window)
+  ) {
+    showAll();
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.08,
+      rootMargin: "0px 0px -45px 0px"
+    }
+  );
+
+  targets.forEach((item) => observer.observe(item));
+
+  return () => observer.disconnect();
+}, [page]);
+
+  useEffect(() => {
+    const f = () => {
+      const hash = location.hash.slice(1);
+      setOpen(false);
+
+      const behavior: ScrollBehavior = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches ? "auto" : "smooth";
+
+      // Hashes that are not page routes are in-page section anchors.
+      if (hash && !pages[hash]) {
+        const scrollToTarget = () => {
+          const target = document.getElementById(hash);
+
+          if (target) {
+            target.scrollIntoView({
+              behavior,
+              block: "start"
+            });
+          } else {
+            window.scrollTo({ top: 0, behavior: "auto" });
+          }
+        };
+
+        if (document.getElementById(hash)) {
+          requestAnimationFrame(scrollToTarget);
+        } else {
+          // Return to Home first if the target belongs to another page.
+          setPage("home");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(scrollToTarget);
+          });
+        }
+
+        return;
+      }
+
+      // Normal page navigation continues to start at the top.
+      setPage(get());
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    window.addEventListener("hashchange", f);
+    return () => window.removeEventListener("hashchange", f);
+  }, []);
   useEffect(() => {
     document.title = page === 'home' ? 'Asad Yar, Software Engineer' : `${nav.find(n => n[0] === page)![1]} | Asad Yar`;
     const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }));
@@ -407,6 +934,12 @@ function App() {
         ]
       },
       {
+        section: ".hero",
+        items: [
+          { selector: ".home-hero-visual", effect: "motion-from-right" }
+        ]
+      },
+      {
         section: ".home-work",
         items: [
           { selector: ".home-section-heading", effect: "motion-rise" },
@@ -414,6 +947,11 @@ function App() {
         ]
       },
       {
+        section: ".hero.tall",
+        items: [
+          { selector: ".tag, h1, .lead, .btn", effect: "motion-rise" }
+        ]
+      },      {
         section: ".home-domains",
         items: [
           { selector: ".home-section-heading", effect: "motion-rise" },
@@ -469,13 +1007,71 @@ function App() {
       });
     });
 
-    const reducedMotion = window.matchMedia(
+    // About biography: independently reveal each element during scrolling.
+    const storyItems = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".story h2, .story h3, .story p, .story li"
+      )
+    );
+
+    storyItems.forEach((item, index) => {
+      item.classList.add("about-scroll-reveal");
+      item.style.setProperty(
+        "--about-reveal-delay",
+        `${(index % 4) * 55}ms`
+      );
+    });
+
+        // Projects: observe each text element independently, like About.
+    const projectTextItems = page === "projects"
+      ? Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".project-case-study .project-case-heading h2, .project-case-study .project-case-kind, .project-case-study .project-case-overview .tag, .project-case-study .project-case-overview > p:not(.tag), .project-case-study .project-case-highlights .tag, .project-case-study .project-case-highlights li, .project-case-study .project-case-technologies > .tag"
+          )
+        )
+      : [];
+
+    projectTextItems.forEach((item, index) => {
+      item.classList.add("about-scroll-reveal");
+      item.style.setProperty(
+        "--about-reveal-delay",
+        `${(index % 4) * 55}ms`
+      );
+    });
+    // Skills page: reveal its hero, individual skill cards, and certifications on scroll.
+    const skillsRevealItems = page === "skills"
+      ? Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".hero > div > .tag, .hero > div > h1, .hero > div > .lead, .hero > .img, .skills-page .skills-section-heading, .skills-page .skills-card h3, .skills-page .skills-card p, .skills-page .certification-card h3, .skills-page .certification-card p, .skills-page .certification-card .pill"
+          )
+        )
+      : [];
+
+    skillsRevealItems.forEach((item, index) => {
+      item.classList.add("skills-scroll-reveal");
+      item.style.setProperty(
+        "--skills-reveal-delay",
+        `${(index % 4) * 55}ms`
+      );
+    });
+const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (reducedMotion || !("IntersectionObserver" in window)) {
       observedSections.forEach((section) => {
         section.classList.add("is-visible");
+      });
+
+      storyItems.forEach((item) => {
+        item.classList.add("is-visible");
+      });
+
+      projectTextItems.forEach((item) => {
+        item.classList.add("is-visible");
+      });
+      skillsRevealItems.forEach((item) => {
+        item.classList.add("is-visible");
       });
       return;
     }
@@ -499,7 +1095,37 @@ function App() {
       observer.observe(section);
     });
 
-    return () => observer.disconnect();
+    // Each biography element animates only when it enters the viewport.
+    const storyRevealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            storyRevealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.08,
+        rootMargin: "0px 0px -45px 0px"
+      }
+    );
+
+    storyItems.forEach((item) => {
+      storyRevealObserver.observe(item);
+    });
+
+    projectTextItems.forEach((item) => {
+      storyRevealObserver.observe(item);
+    });
+    skillsRevealItems.forEach((item) => {
+      storyRevealObserver.observe(item);
+    });
+
+    return () => {
+      observer.disconnect();
+      storyRevealObserver.disconnect();
+    };
   }, [page]);
   // NEXT LEVEL POINTER RESPONSIVE MOTION
   useEffect(() => {
@@ -661,7 +1287,7 @@ function App() {
     );
 
     const heroVisuals = Array.from(
-      motionRoot.querySelectorAll<HTMLElement>(".home-hero-visual")
+      motionRoot.querySelectorAll<HTMLElement>(".home-hero-visual, .about-portrait")
     );
 
     const aboutPanels = Array.from(
@@ -1004,6 +1630,29 @@ function App() {
 const Page = pages[page];
   return <><header><a className="logo" href="#home">Asad Yar</a><button className="menu" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button><nav className={open ? 'open' : ''}>{nav.map(([id,l]) => <a key={id} href={'#'+id} aria-current={page === id ? 'page' : undefined}>{l}</a>)}</nav><a className="btn small" href="#contact">Hire Asad</a></header>
     <main key={page}><Page /></main>
-    <footer className="dark"><div className="wrap"><div className="grid foot"><div><h3>Asad Yar</h3><p>Full-stack, AI and security software. Based in Okara, Pakistan.</p></div><div><p className="tag">Explore</p>{nav.slice(1,5).map(([id,l]) => <a key={id} href={'#'+id}>{l}</a>)}</div><div><p className="tag">Connect</p><a href="#contact">Contact</a></div><div><p className="tag">Say hello</p><a className="btn light" href={`mailto:${email}`}>Email me →</a></div></div><div className="base"><span>© 2026 Asad Yar. All rights reserved.</span><span className="actions"><Out href={github}>GitHub</Out><Out href={linkedin}>LinkedIn</Out></span></div></div></footer></>;
+    <footer className="dark"><div className="wrap"><div className="grid foot"><div><h3>Asad Yar</h3><p>Full-stack, AI and security software. Based in Okara, Pakistan.</p></div><div><p className="tag">Explore</p>{nav.slice(1,5).map(([id,l]) => <a key={id} href={'#'+id}>{l}</a>)}</div><div>
+  <p className="tag">Connect</p>
+  <div className="footer-connect-links">
+    <a className="footer-connect-link" href="#contact">Contact</a>
+    <a className="footer-connect-link" href={`mailto:${email}`}>
+      <svg className="footer-connect-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#EA4335" d="M2 6.5A2.5 2.5 0 0 1 6 4.55L12 9l6-4.45A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1V7.1l-7 5.2-7-5.2V20H4a2 2 0 0 1-2-2z"/>
+        <path fill="#4285F4" d="M2 6.5A2.5 2.5 0 0 1 4.5 4H5v16H4a2 2 0 0 1-2-2z"/>
+        <path fill="#34A853" d="M19 4h.5A2.5 2.5 0 0 1 22 6.5V18a2 2 0 0 1-2 2h-1z"/>
+      </svg>
+      Gmail
+    </a>
+    <a className="footer-connect-link" href={linkedin} target="_blank" rel="noreferrer">
+      <svg className="footer-connect-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#0A66C2" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8 18H5V9h3v9ZM6.5 7.8a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 18h-3v-4.4c0-1.05-.02-2.4-1.46-2.4-1.46 0-1.69 1.14-1.69 2.32V18h-3V9h2.88v1.23h.04c.4-.71 1.38-1.46 2.84-1.46 3.04 0 3.6 2 3.6 4.6V18Z"/>
+      </svg>
+      LinkedIn
+    </a>
+  </div>
+</div><div><p className="tag">Say hello</p><a className="btn light" href={`mailto:${email}`}>Email me</a></div></div><div className="base"><span>Â© 2026 Asad Yar. All rights reserved.</span><SocialLinks className="footer-base-socials" /></div></div></footer></>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
+
+
+
+
