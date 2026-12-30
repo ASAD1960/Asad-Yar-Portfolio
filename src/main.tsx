@@ -1,4 +1,4 @@
-﻿import { FormEvent, ReactNode, useEffect, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { certs, email, github, linkedin, projects, resumeReady, skills } from './data';
 import './style.css';
@@ -236,7 +236,7 @@ const Home = () => {
           </h1>
 
           <p className="home-hero-description">
-            I'm Asad Yar, a Computer Science graduate focused on building full-stack applications and AI-powered software. I enjoy taking ideas from system architecture and development through testing and deployment.
+            I'm Asad Yar, a Computer Science graduate with a focus on full-stack engineering, artificial intelligence, machine learning, and cybersecurity. I develop intelligent, secure, and scalable software solutions, combining thoughtful system design with practical engineering to build reliable applications that solve real-world problems.
           </p>
 
           <div className="home-hero-actions">
@@ -400,12 +400,12 @@ const Home = () => {
     </>
   );
 };
-const About = () => <><Hero tall tag="About Asad" title="Exploring the Intersection of Software, AI &amp; Intelligent Systems." text="I am a Computer Science graduate interested in software engineering, artificial intelligence, machine learning, and the practical development of modern software systems." image="/images/asad-yar-portrait.png" portrait cta={['Get in touch','#contact']} />
+const About = () => <><Hero tall tag="About Asad" title="Exploring the Intersection of Software, AI &amp; Intelligent Systems." text="I am a Computer Science graduate specializing in full-stack engineering, artificial intelligence, machine learning and cybersecurity. My work centers on designing modern software systems and developing intelligent, secure applications that address real-world challenges." image="/images/asad-yar-portrait.png" portrait cta={['Get in touch','#contact']} />
   <section className="alt">
     <div className="story sec">
       <h2>Exploring technology. Building practical solutions.</h2>
 
-      <p>I am a Computer Science graduate with a strong interest in the architecture, development, and practical application of modern software systems. My interests span software engineering, artificial intelligence, machine learning, cybersecurity, and information retrieval. I enjoy understanding complex technical problems and developing applications that translate ideas into practical solutions.</p>
+      <p>I am a Computer Science graduate with a strong interest in the architecture, development, and practical application of modern software systems. My interests span full-stack engineering, artificial intelligence, machine learning and cybersecurity. I focus on building secure applications and intelligent systems that address real-world challenges.</p>
 
       <p>I approach software development as a combination of analytical thinking, system design, and implementation. I am interested not only in how an application works from the user's perspective, but also in the architecture, data processing, backend services, and engineering decisions that make it work reliably.</p>
 
@@ -706,11 +706,11 @@ const Resume = () => <>
   <Hero
     tag="Personal profile"
     title="More than a list of qualifications."
-    text="I’m interested in the thinking behind technology: understanding problems, exploring possibilities, and engineering solutions that work beyond the idea."
+    text="I'm interested in the thinking behind technology: understanding problems, exploring possibilities, and engineering solutions that work beyond the idea."
     image="/images/asad-yar-portrait.png"
     tall
     portrait
-    cta={["Request my résumé", `mailto:${email}?subject=Resume%20request`]}
+    cta={["Request my resume", `mailto:${email}?subject=Resume%20request`]}
   />
 
   <section className="alt resume-profile-page">
@@ -763,22 +763,22 @@ const Resume = () => <>
         <p>
           What motivates me is the opportunity to turn ideas into useful
           experiences. I value work that combines thoughtful problem-solving
-          with practical execution, and I’m always interested in opportunities
+          with practical execution, and I'm always interested in opportunities
           to learn, contribute, and grow.
         </p>
       </div>
 
       <div className="resume-profile-contact rv">
-        <p className="tag">Résumé & opportunities</p>
+        <p className="tag">Resume & opportunities</p>
         <h2>Would you like to know more?</h2>
         <p>
           For a closer look at my background, experience, and qualifications,
-          you’re welcome to request my résumé.
+          you're welcome to request my resume.
         </p>
         <a className="btn" href={`mailto:${email}?subject=Resume%20request`}>
-          Request my résumé <span aria-hidden="true">↗</span>
+          Request my resume <span aria-hidden="true">?</span>
         </a>
-        <span className="resume-profile-note">Full résumé available on request.</span>
+        <span className="resume-profile-note">Full resume available on request.</span>
       </div>
     </div>
   </section>
@@ -1038,11 +1038,11 @@ useEffect(() => {
         `${(index % 4) * 55}ms`
       );
     });
-    // Skills page: reveal its hero, individual skill cards, and certifications on scroll.
+    // Skills page: reveal the hero, headings, and complete cards on scroll.
     const skillsRevealItems = page === "skills"
       ? Array.from(
           document.querySelectorAll<HTMLElement>(
-            ".hero > div > .tag, .hero > div > h1, .hero > div > .lead, .hero > .img, .skills-page .skills-section-heading, .skills-page .skills-card h3, .skills-page .skills-card p, .skills-page .certification-card h3, .skills-page .certification-card p, .skills-page .certification-card .pill"
+            ".hero > div > .tag, .hero > div > h1, .hero > div > .lead, .hero > .img, .skills-page .skills-section-heading, .skills-page .skills-card, .skills-page .certification-card"
           )
         )
       : [];
@@ -1649,10 +1649,6 @@ const Page = pages[page];
       LinkedIn
     </a>
   </div>
-</div><div><p className="tag">Say hello</p><a className="btn light" href={`mailto:${email}`}>Email me</a></div></div><div className="base"><span>Â© 2026 Asad Yar. All rights reserved.</span><SocialLinks className="footer-base-socials" /></div></div></footer></>;
+</div><div><p className="tag">Say hello</p><a className="btn light" href={`mailto:${email}`}>Email me</a></div></div><div className="base"><span>© 2026 Asad Yar. All rights reserved.</span><SocialLinks className="footer-base-socials" /></div></div></footer></>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
-
-
-
-
