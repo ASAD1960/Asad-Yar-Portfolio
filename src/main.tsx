@@ -602,6 +602,7 @@ const Projects = () => <>
         <article
           className="project-case-study rv"
           key={p.name}
+          id={`project-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
           aria-labelledby={`project-title-${index}`}
         >
           <div className="project-case-heading">
@@ -808,8 +809,15 @@ function Contact() {
 const pages: Record<string, () => JSX.Element> = { home: Home, about: About, projects: Projects, skills: Skills, resume: Resume, contact: Contact };
 
 function App() {
-  const get = () => { const h = location.hash.slice(1); return pages[h] ? h : 'home'; };
+  const get = () => {
+    const h = location.hash.slice(1);
+    return pages[h] ? h : /^projects\/[a-z0-9-]+$/i.test(h) ? "projects" : "home";
+  };
   const [page, setPage] = useState(get); const [open, setOpen] = useState(false);
+  const [projectSlug, setProjectSlug] = useState(() => {
+    const match = location.hash.slice(1).match(/^projects\/([a-z0-9-]+)$/i);
+    return match ? match[1].toLowerCase() : "";
+  });
 // PROJECT AND SKILLS HERO ENTRANCE ANIMATION V1
 useEffect(() => {
   if (page !== "projects" && page !== "skills") return;
@@ -878,6 +886,16 @@ useEffect(() => {
         "(prefers-reduced-motion: reduce)"
       ).matches ? "auto" : "smooth";
 
+      const projectMatch = hash.match(/^projects\/([a-z0-9-]+)$/i);
+
+      if (projectMatch) {
+        setProjectSlug(projectMatch[1].toLowerCase());
+        setPage("projects");
+        return;
+      }
+
+      setProjectSlug("");
+
       // Hashes that are not page routes are in-page section anchors.
       if (hash && !pages[hash]) {
         const scrollToTarget = () => {
@@ -914,6 +932,21 @@ useEffect(() => {
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
+  useEffect(() => {
+    if (page !== "projects" || !projectSlug) return;
+
+    const targetId = `project-${projectSlug}`;
+    const behavior: ScrollBehavior = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches ? "auto" : "smooth";
+
+    requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior,
+        block: "start"
+      });
+    });
+  }, [page, projectSlug]);
   useEffect(() => {
     document.title = page === 'home' ? 'Asad Yar, Software Engineer' : `${nav.find(n => n[0] === page)![1]} | Asad Yar`;
     const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }));
